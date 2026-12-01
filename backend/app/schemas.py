@@ -47,3 +47,21 @@ class DishOut(BaseModel):
     price: float
     is_available: bool
     ingredients: list[DishIngredientOut]
+
+class AllergyProfile(BaseModel):
+    allergen_ids: list[int] = []
+    custom_items: list[str] = []
+
+
+class DishCheckOut(BaseModel):
+    dish_id: int
+    name: str
+    price: float
+    status: str  # safe | modifiable | not_suitable | unknown
+    modifications: list[str] = []
+    blocked_by: list[str] = []
+
+
+class MenuCheckOut(BaseModel):
+    dishes: list[DishCheckOut]
+    unverified_items: list[str] = []
