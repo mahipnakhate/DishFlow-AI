@@ -7,6 +7,7 @@ import IngredientManager from './IngredientManager'
 import Layout from './Layout'
 import LogoutButton from './LogoutButton'
 import StaffManager from './StaffManager'
+import TableManager from './TableManager'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -59,6 +60,7 @@ export default function OwnerPage() {
         dishes={dishes}
         onChange={reload}
       />
+      <TableManager />
       <StaffManager />
     </Layout>
   )

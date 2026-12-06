@@ -7,6 +7,7 @@ import LoginPage from './LoginPage'
 import OwnerPage from './OwnerPage'
 import RequireRole from './RequireRole'
 import StaffPage from './StaffPage'
+import TableMenu from './TableMenu'
 
 function CustomerHome() {
   return (
@@ -15,6 +16,9 @@ function CustomerHome() {
       subtitle="Eat with confidence. See exactly what is in every dish."
     >
       <CustomerPage />
+      <p className="footer-link">
+        <Link to="/login">Staff and owner login</Link>
+      </p>
     </Layout>
   )
 }
@@ -25,6 +29,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<CustomerHome />} />
+          <Route path="/t/:token" element={<TableMenu />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/staff"
