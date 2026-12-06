@@ -1,41 +1,50 @@
-import { useState } from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
+import AuthProvider from './AuthProvider'
 import CustomerPage from './CustomerPage'
+import Layout from './Layout'
+import LoginPage from './LoginPage'
 import OwnerPage from './OwnerPage'
+import RequireRole from './RequireRole'
+import StaffPage from './StaffPage'
+
+function CustomerHome() {
+  return (
+    <Layout
+      badge="🌿 Allergy-aware menu"
+      subtitle="Eat with confidence. See exactly what is in every dish."
+    >
+      <CustomerPage />
+    </Layout>
+  )
+}
 
 export default function App() {
-  const [view, setView] = useState<'customer' | 'owner'>('customer')
-
   return (
-    <div className="page">
-      <header className="hero">
-        <div className="hero-inner">
-          <p className="hero-badge">🌿 Allergy-aware menu</p>
-          <h1>DishFlow</h1>
-          <p className="hero-text">
-            Eat with confidence. See exactly what is in every dish.
-          </p>
-          <nav className="tabs">
-            <button
-              type="button"
-              className={view === 'customer' ? 'tab tab-on' : 'tab'}
-              onClick={() => setView('customer')}
-            >
-              Customer view
-            </button>
-            <button
-              type="button"
-              className={view === 'owner' ? 'tab tab-on' : 'tab'}
-              onClick={() => setView('owner')}
-            >
-              Owner view
-            </button>
-          </nav>
-        </div>
-      </header>
-      <main className="container">
-        {view === 'customer' ? <CustomerPage /> : <OwnerPage />}
-      </main>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<CustomerHome />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/staff"
+            element={
+              <RequireRole role="staff">
+                <StaffPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/owner"
+            element={
+              <RequireRole role="owner">
+                <OwnerPage />
+              </RequireRole>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }

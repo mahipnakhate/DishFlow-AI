@@ -1,3 +1,5 @@
+import { loadSession } from './session'
+
 export const API = 'http://127.0.0.1:8000'
 
 export type Allergen = { id: number; name: string }
@@ -21,11 +23,15 @@ export type Dish = {
 }
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+  const session = loadSession()
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (session) headers.Authorization = `Bearer ${session.token}`
+
+  const res = await fetch(`${API}${path}`, { ...options, headers })
   if (!res.ok) {
+    if (res.status === 401 && session) {
+      window.dispatchEvent(new Event('dishflow:unauthorized'))
+    }
     let message = `Request failed (${res.status})`
     try {
       const body = await res.json()

@@ -1,7 +1,14 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import auth, auth_routes, models, public_routes, routes  # noqa: F401
+from . import (  # noqa: F401
+    auth,
+    auth_routes,
+    models,
+    password_routes,
+    public_routes,
+    routes,
+)
 from .database import Base, engine
 
 Base.metadata.create_all(bind=engine)
@@ -16,6 +23,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(password_routes.router)
 app.include_router(public_routes.router)
 app.include_router(
     routes.router, dependencies=[Depends(auth.require_roles("owner"))]
@@ -24,4 +32,4 @@ app.include_router(
 
 @app.get("/health")
 def health():
-    return {"status": "ok"} 
+    return {"status": "ok"}
