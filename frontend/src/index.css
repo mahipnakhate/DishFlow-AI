@@ -1,10 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
   color-scheme: light;
+  --green: #1fa971;
+  --green-dark: #0d6b47;
+  --mint: #e6f8ef;
+  --mint-2: #c9f0dc;
+  --orange: #ff8a3d;
+  --amber: #f5b301;
+  --red: #e5484d;
+  --cream: #fffaf2;
+  --ink: #1d2b24;
+  --muted: #62736a;
+  --line: #dfece5;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #f6f7f9;
-  color: #1c1f23;
+  background: var(--cream);
+  color: var(--ink);
 }

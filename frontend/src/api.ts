@@ -14,6 +14,7 @@ export type Dish = {
   id: number
   name: string
   description: string | null
+  image_url: string | null
   price: number
   is_available: boolean
   ingredients: DishIngredientRow[]

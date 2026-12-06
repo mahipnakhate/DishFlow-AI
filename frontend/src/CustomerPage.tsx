@@ -2,28 +2,112 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import type { Allergen } from './api'
 
+type IngredientInfo = {
+  name: string
+  allergens: string[]
+  flagged: boolean
+  removable: boolean
+}
+
 type DishCheck = {
   dish_id: number
   name: string
+  description: string | null
+  image_url: string | null
   price: number
   status: 'safe' | 'modifiable' | 'not_suitable' | 'unknown'
   modifications: string[]
   blocked_by: string[]
+  ingredients: IngredientInfo[]
 }
 
 type MenuCheck = { dishes: DishCheck[]; unverified_items: string[] }
 
 const STATUS_LABEL: Record<DishCheck['status'], string> = {
-  safe: 'Safe for you',
+  safe: '✓ Safe for you',
   modifiable: 'Can be modified',
   not_suitable: 'Not suitable',
   unknown: 'Ask staff',
+}
+
+const ORDER: Record<DishCheck['status'], number> = {
+  safe: 0,
+  modifiable: 1,
+  unknown: 2,
+  not_suitable: 3,
+}
+
+function DishCard({ dish }: { dish: DishCheck }) {
+  const [broken, setBroken] = useState(false)
+  const showImage = dish.image_url && !broken
+
+  return (
+    <article className={`card card-${dish.status}`}>
+      <div className="card-media">
+        {showImage ? (
+          <img
+            src={dish.image_url ?? ''}
+            alt={dish.name}
+            loading="lazy"
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          <div className="card-placeholder" aria-hidden="true">
+            🍛
+          </div>
+        )}
+        <span className={`pill pill-${dish.status}`}>
+          {STATUS_LABEL[dish.status]}
+        </span>
+        <span className="price">₹{dish.price}</span>
+      </div>
+
+      <div className="card-body">
+        <h3>{dish.name}</h3>
+        {dish.description && <p className="desc">{dish.description}</p>}
+
+        {dish.modifications.length > 0 && (
+          <div className="tags">
+            {dish.modifications.map((m) => (
+              <span className="tag tag-mod" key={m}>
+                {m}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {dish.blocked_by.length > 0 && (
+          <p className="blocked">Contains: {dish.blocked_by.join(', ')}</p>
+        )}
+
+        {dish.ingredients.length > 0 && (
+          <details className="inside">
+            <summary>What&apos;s inside</summary>
+            <ul>
+              {dish.ingredients.map((ing) => (
+                <li key={ing.name} className={ing.flagged ? 'flag' : ''}>
+                  <span>
+                    {ing.name}
+                    {ing.removable ? ' (optional)' : ''}
+                  </span>
+                  {ing.allergens.length > 0 && (
+                    <small>{ing.allergens.join(', ')}</small>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </article>
+  )
 }
 
 export default function CustomerPage() {
   const [allergens, setAllergens] = useState<Allergen[]>([])
   const [selected, setSelected] = useState<number[]>([])
   const [customText, setCustomText] = useState('')
+  const [hideBlocked, setHideBlocked] = useState(false)
   const [result, setResult] = useState<MenuCheck | null>(null)
   const [error, setError] = useState('')
 
@@ -57,14 +141,22 @@ export default function CustomerPage() {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     )
 
+  const dishes = result?.dishes ?? []
+  const count = (s: DishCheck['status']) =>
+    dishes.filter((d) => d.status === s).length
+  const visible = (
+    hideBlocked ? dishes.filter((d) => d.status !== 'not_suitable') : dishes
+  )
+    .slice()
+    .sort((a, b) => ORDER[a.status] - ORDER[b.status])
+
   return (
     <>
-      <p className="subtitle">
-        Tell us your allergies and we will check every dish.
-      </p>
-
       <section className="panel">
         <h2>Your allergies</h2>
+        <p className="panel-sub">
+          Tap everything you cannot eat. We check every dish for you.
+        </p>
         <div className="chips">
           {allergens.map((a) => (
             <button
@@ -72,6 +164,7 @@ export default function CustomerPage() {
               className={selected.includes(a.id) ? 'chip chip-on' : 'chip'}
               onClick={() => toggle(a.id)}
             >
+              {selected.includes(a.id) ? '✓ ' : ''}
               {a.name}
             </button>
           ))}
@@ -95,25 +188,40 @@ export default function CustomerPage() {
         </p>
       )}
 
-      <section className="menu">
-        {result?.dishes.map((d) => (
-          <article key={d.dish_id} className={`dish dish-${d.status}`}>
-            <div className="dish-head">
-              <h3>{d.name}</h3>
-              <span>₹{d.price}</span>
-            </div>
-            <p className="status">{STATUS_LABEL[d.status]}</p>
-            {d.modifications.length > 0 && (
-              <ul>
-                {d.modifications.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
+      {result && dishes.length > 0 && (
+        <div className="summary">
+          <div className="summary-stats">
+            <span className="stat stat-safe">✓ {count('safe')} safe</span>
+            <span className="stat stat-modifiable">
+              {count('modifiable')} can be modified
+            </span>
+            <span className="stat stat-not_suitable">
+              {count('not_suitable')} not suitable
+            </span>
+            {count('unknown') > 0 && (
+              <span className="stat stat-unknown">
+                {count('unknown')} ask staff
+              </span>
             )}
-            {d.blocked_by.length > 0 && (
-              <p className="blocked">Contains: {d.blocked_by.join(', ')}</p>
-            )}
-          </article>
+          </div>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={hideBlocked}
+              onChange={(e) => setHideBlocked(e.target.checked)}
+            />
+            Hide dishes that are not suitable
+          </label>
+        </div>
+      )}
+
+      {result && dishes.length === 0 && (
+        <p className="empty">No dishes yet. Add some in the Owner view.</p>
+      )}
+
+      <section className="grid">
+        {visible.map((d) => (
+          <DishCard key={d.dish_id} dish={d} />
         ))}
       </section>
     </>

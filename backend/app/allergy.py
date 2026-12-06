@@ -13,10 +13,26 @@ def _flagged(
 def check_dish(
     dish: models.Dish, allergen_ids: set[int], custom_items: list[str]
 ) -> schemas.DishCheckOut:
-    if not dish.ingredients:
-        return schemas.DishCheckOut(
-            dish_id=dish.id, name=dish.name, price=dish.price, status="unknown"
+    info = [
+        schemas.IngredientInfo(
+            name=di.ingredient.name,
+            allergens=[a.name for a in di.ingredient.allergens],
+            flagged=_flagged(di.ingredient, allergen_ids, custom_items),
+            removable=di.is_removable,
         )
+        for di in dish.ingredients
+    ]
+    common = {
+        "dish_id": dish.id,
+        "name": dish.name,
+        "description": dish.description,
+        "image_url": dish.image_url,
+        "price": dish.price,
+        "ingredients": info,
+    }
+
+    if not dish.ingredients:
+        return schemas.DishCheckOut(**common, status="unknown")
 
     modifications: list[str] = []
     blocked_by: list[str] = []
@@ -39,9 +55,7 @@ def check_dish(
         status = "safe"
 
     return schemas.DishCheckOut(
-        dish_id=dish.id,
-        name=dish.name,
-        price=dish.price,
+        **common,
         status=status,
         modifications=modifications,
         blocked_by=blocked_by,

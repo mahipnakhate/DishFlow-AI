@@ -24,6 +24,7 @@ export default function DishManager({ ingredients, dishes, onChange }: Props) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
   const [rows, setRows] = useState<Row[]>([emptyRow()])
   const [editingId, setEditingId] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -32,6 +33,7 @@ export default function DishManager({ ingredients, dishes, onChange }: Props) {
     setName('')
     setDescription('')
     setPrice('')
+    setImageUrl('')
     setRows([emptyRow()])
     setEditingId(null)
   }
@@ -65,10 +67,21 @@ export default function DishManager({ ingredients, dishes, onChange }: Props) {
       setError('Each ingredient can be added only once')
       return
     }
+    const image = imageUrl.trim()
+    if (
+      image &&
+      !image.startsWith('/') &&
+      !image.startsWith('http://') &&
+      !image.startsWith('https://')
+    ) {
+      setError('Image must be a web link (https://...) or start with /images/')
+      return
+    }
     try {
       const body = JSON.stringify({
         name,
         description: description.trim() || null,
+        image_url: image || null,
         price: numericPrice,
         ingredients: chosen.map((r) => ({
           ingredient_id: r.ingredientId,
@@ -94,6 +107,7 @@ export default function DishManager({ ingredients, dishes, onChange }: Props) {
     setName(dish.name)
     setDescription(dish.description ?? '')
     setPrice(String(dish.price))
+    setImageUrl(dish.image_url ?? '')
     setRows(
       dish.ingredients.map((di) => ({
         ingredientId: di.ingredient.id,
@@ -134,6 +148,15 @@ export default function DishManager({ ingredients, dishes, onChange }: Props) {
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           inputMode="decimal"
+        />
+      </label>
+
+      <label className="custom">
+        Image (optional): a web link, or /images/filename.jpg
+        <input
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+          placeholder="/images/paneer-butter-masala.jpg"
         />
       </label>
 

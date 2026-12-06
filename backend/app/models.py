@@ -32,6 +32,7 @@ class Dish(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(150))
     description: Mapped[str | None] = mapped_column(Text, default=None)
+    image_url: Mapped[str | None] = mapped_column(String(500), default=None)
     price: Mapped[float] = mapped_column(Float)
     is_available: Mapped[bool] = mapped_column(Boolean, default=True)
 
@@ -54,3 +55,13 @@ class DishIngredient(Base):
     dish: Mapped[Dish] = relationship(back_populates="ingredients")
     ingredient: Mapped[Ingredient] = relationship(foreign_keys=[ingredient_id])
     substitute: Mapped[Ingredient | None] = relationship(foreign_keys=[substitute_id])
+
+class User(Base):
+    __tablename__ = "users"
+        
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(200), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(20))  # owner | staff
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)   

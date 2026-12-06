@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import allergy, models, schemas
+from . import models, schemas
 from .database import get_db
 
 router = APIRouter()
@@ -125,6 +125,7 @@ def create_dish(data: schemas.DishCreate, db: Session = Depends(get_db)):
     dish = models.Dish(
         name=data.name.strip(),
         description=data.description,
+        image_url=(data.image_url or "").strip() or None,
         price=data.price,
         ingredients=[models.DishIngredient(**i.model_dump()) for i in data.ingredients],
     )
@@ -144,6 +145,7 @@ def update_dish(
     _validate_dish(data, db, own_id=dish_id)
     dish.name = data.name.strip()
     dish.description = data.description
+    dish.image_url = (data.image_url or "").strip() or None
     dish.price = data.price
     dish.ingredients = [
         models.DishIngredient(**i.model_dump()) for i in data.ingredients
