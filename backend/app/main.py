@@ -5,6 +5,8 @@ from . import (  # noqa: F401
     auth,
     auth_routes,
     models,
+    order_models,
+    order_routes,
     password_routes,
     public_routes,
     routes,
@@ -32,11 +34,16 @@ app.include_router(auth_routes.router)
 app.include_router(password_routes.router)
 app.include_router(public_routes.router)
 app.include_router(table_routes.public_router)
+app.include_router(order_routes.public_router)
 app.include_router(
     routes.router, dependencies=[Depends(auth.require_roles("owner"))]
 )
 app.include_router(
     table_routes.owner_router, dependencies=[Depends(auth.require_roles("owner"))]
+)
+app.include_router(
+    order_routes.staff_router,
+    dependencies=[Depends(auth.require_roles("staff", "owner"))],
 )
 
 
