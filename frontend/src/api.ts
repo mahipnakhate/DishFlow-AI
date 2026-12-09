@@ -1,6 +1,6 @@
 import { loadSession } from './session'
 
-export const API = 'http://127.0.0.1:8000'
+export const API = `http://${window.location.hostname}:8000`
 
 export type Allergen = { id: number; name: string }
 

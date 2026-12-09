@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import type { Allergen } from './api'
+import SafetyNotice from './SafetyNotice'
 
 type IngredientInfo = {
   name: string
@@ -43,6 +44,10 @@ function DishCard({ dish }: { dish: DishCheck }) {
 
   return (
     <article className={`card card-${dish.status}`}>
+      <SafetyNotice />
+      <section className="panel">
+        <h2>Your allergies</h2>
+      </section>
       <div className="card-media">
         {showImage ? (
           <img
