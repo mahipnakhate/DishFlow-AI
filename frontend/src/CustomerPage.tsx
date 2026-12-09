@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { api } from './api'
 import type { Allergen } from './api'
+import { CUSTOMER_STATUS_LABEL, orderTime } from './orderTypes'
+import type { OrderOut } from './orderTypes'
 import SafetyNotice from './SafetyNotice'
 
 type IngredientInfo = {
@@ -38,16 +40,28 @@ const ORDER: Record<DishCheck['status'], number> = {
   not_suitable: 3,
 }
 
-function DishCard({ dish }: { dish: DishCheck }) {
+const messageOf = (e: unknown) =>
+  e instanceof TypeError
+    ? 'Cannot reach the server. Please try again.'
+    : e instanceof Error
+      ? e.message
+      : 'Something went wrong'
+
+type CardProps = {
+  dish: DishCheck
+  ordering: boolean
+  canAdd: boolean
+  qty: number
+  onAdd: () => void
+  onRemove: () => void
+}
+
+function DishCard({ dish, ordering, canAdd, qty, onAdd, onRemove }: CardProps) {
   const [broken, setBroken] = useState(false)
   const showImage = dish.image_url && !broken
 
   return (
     <article className={`card card-${dish.status}`}>
-      <SafetyNotice />
-      <section className="panel">
-        <h2>Your allergies</h2>
-      </section>
       <div className="card-media">
         {showImage ? (
           <img
@@ -85,6 +99,28 @@ function DishCard({ dish }: { dish: DishCheck }) {
           <p className="blocked">Contains: {dish.blocked_by.join(', ')}</p>
         )}
 
+        {ordering && dish.status !== 'not_suitable' && (
+          <div className="add-row">
+            {!canAdd ? (
+              <span className="hint">Ask staff to order this dish</span>
+            ) : qty === 0 ? (
+              <button type="button" className="add-btn" onClick={onAdd}>
+                + Add
+              </button>
+            ) : (
+              <div className="stepper">
+                <button type="button" onClick={onRemove} aria-label="Remove one">
+                  −
+                </button>
+                <span>{qty}</span>
+                <button type="button" onClick={onAdd} aria-label="Add one">
+                  +
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         {dish.ingredients.length > 0 && (
           <details className="inside">
             <summary>What&apos;s inside</summary>
@@ -108,13 +144,30 @@ function DishCard({ dish }: { dish: DishCheck }) {
   )
 }
 
-export default function CustomerPage() {
+export default function CustomerPage({ tableToken }: { tableToken?: string }) {
+  const ordering = Boolean(tableToken)
   const [allergens, setAllergens] = useState<Allergen[]>([])
   const [selected, setSelected] = useState<number[]>([])
   const [customText, setCustomText] = useState('')
   const [hideBlocked, setHideBlocked] = useState(false)
   const [result, setResult] = useState<MenuCheck | null>(null)
   const [error, setError] = useState('')
+
+  const [cart, setCart] = useState<Record<number, number>>({})
+  const [placing, setPlacing] = useState(false)
+  const [orderError, setOrderError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [orders, setOrders] = useState<OrderOut[]>([])
+
+  const customItems = useMemo(
+    () =>
+      customText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [customText],
+  )
+  const hasProfile = selected.length > 0 || customItems.length > 0
 
   useEffect(() => {
     api<Allergen[]>('/allergens')
@@ -123,14 +176,10 @@ export default function CustomerPage() {
   }, [])
 
   useEffect(() => {
-    const items = customText
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
     const timer = setTimeout(() => {
       api<MenuCheck>('/menu/check', {
         method: 'POST',
-        body: JSON.stringify({ allergen_ids: selected, custom_items: items }),
+        body: JSON.stringify({ allergen_ids: selected, custom_items: customItems }),
       })
         .then((data) => {
           setResult(data)
@@ -139,7 +188,20 @@ export default function CustomerPage() {
         .catch(() => setError('Cannot reach the server. Is the backend running?'))
     }, 300)
     return () => clearTimeout(timer)
-  }, [selected, customText])
+  }, [selected, customItems])
+
+  useEffect(() => {
+    if (!tableToken) return
+    const load = () =>
+      api<OrderOut[]>(`/public/table/${encodeURIComponent(tableToken)}/orders`)
+        .then(setOrders)
+        .catch(() => {
+          // keep showing the last orders, the next refresh will try again
+        })
+    load()
+    const id = setInterval(load, 5000)
+    return () => clearInterval(id)
+  }, [tableToken])
 
   const toggle = (id: number) =>
     setSelected((prev) =>
@@ -155,8 +217,60 @@ export default function CustomerPage() {
     .slice()
     .sort((a, b) => ORDER[a.status] - ORDER[b.status])
 
+  const canAdd = (d: DishCheck) =>
+    d.status === 'safe' || d.status === 'modifiable'
+      ? true
+      : d.status === 'unknown' && !hasProfile
+
+  const lines = Object.entries(cart)
+    .map(([id, qty]) => ({
+      dish: dishes.find((d) => d.dish_id === Number(id)),
+      qty,
+    }))
+    .filter((l): l is { dish: DishCheck; qty: number } => l.dish !== undefined)
+  const problems = lines.filter((l) => !canAdd(l.dish))
+  const total = lines.reduce((sum, l) => sum + l.dish.price * l.qty, 0)
+
+  const change = (id: number, delta: number) => {
+    setNotice('')
+    setCart((prev) => {
+      const next = { ...prev }
+      const qty = (next[id] ?? 0) + delta
+      if (qty <= 0) delete next[id]
+      else next[id] = Math.min(qty, 20)
+      return next
+    })
+  }
+
+  const place = async () => {
+    if (!tableToken || lines.length === 0 || problems.length > 0) return
+    setPlacing(true)
+    try {
+      await api(`/public/table/${encodeURIComponent(tableToken)}/orders`, {
+        method: 'POST',
+        body: JSON.stringify({
+          items: lines.map((l) => ({ dish_id: l.dish.dish_id, quantity: l.qty })),
+          allergen_ids: selected,
+          custom_items: customItems,
+        }),
+      })
+      setCart({})
+      setOrderError('')
+      setNotice('Order sent. A member of staff will confirm it shortly.')
+      const fresh = await api<OrderOut[]>(
+        `/public/table/${encodeURIComponent(tableToken)}/orders`,
+      )
+      setOrders(fresh)
+    } catch (e) {
+      setOrderError(messageOf(e))
+    } finally {
+      setPlacing(false)
+    }
+  }
+
   return (
     <>
+      <SafetyNotice />
       <section className="panel">
         <h2>Your allergies</h2>
         <p className="panel-sub">
@@ -193,6 +307,61 @@ export default function CustomerPage() {
         </p>
       )}
 
+      {ordering && notice && <p className="success">{notice}</p>}
+
+      {ordering && lines.length > 0 && (
+        <section className="panel cart">
+          <h2>Your order</h2>
+          <ul className="order-items">
+            {lines.map((l) => (
+              <li key={l.dish.dish_id}>
+                <span>
+                  {l.qty} × {l.dish.name}
+                  {l.dish.modifications.map((m) => (
+                    <span className="mod-tag" key={m}>
+                      {m.toUpperCase()}
+                    </span>
+                  ))}
+                </span>
+                <span className="row">
+                  ₹{l.dish.price * l.qty}
+                  <span className="stepper small">
+                    <button type="button" onClick={() => change(l.dish.dish_id, -1)}>
+                      −
+                    </button>
+                    <button type="button" onClick={() => change(l.dish.dish_id, 1)}>
+                      +
+                    </button>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {problems.length > 0 && (
+            <p className="error">
+              Your allergies changed, so these dishes can no longer be ordered:{' '}
+              {problems.map((p) => p.dish.name).join(', ')}. Please remove them.
+            </p>
+          )}
+          {orderError && <p className="error">{orderError}</p>}
+          <div className="order-foot">
+            <strong>Total ₹{total}</strong>
+            <button
+              type="button"
+              className="primary"
+              disabled={placing || problems.length > 0}
+              onClick={place}
+            >
+              {placing ? 'Sending…' : 'Place order'}
+            </button>
+          </div>
+          <p className="hint">
+            Staff confirm your order before the kitchen starts. You pay at the
+            end of your meal.
+          </p>
+        </section>
+      )}
+
       {result && dishes.length > 0 && (
         <div className="summary">
           <div className="summary-stats">
@@ -226,9 +395,42 @@ export default function CustomerPage() {
 
       <section className="grid">
         {visible.map((d) => (
-          <DishCard key={d.dish_id} dish={d} />
+          <DishCard
+            key={d.dish_id}
+            dish={d}
+            ordering={ordering}
+            canAdd={canAdd(d)}
+            qty={cart[d.dish_id] ?? 0}
+            onAdd={() => change(d.dish_id, 1)}
+            onRemove={() => change(d.dish_id, -1)}
+          />
         ))}
       </section>
+
+      {ordering && orders.length > 0 && (
+        <section className="panel" style={{ marginTop: 22 }}>
+          <h2>Your orders</h2>
+          <ul className="list">
+            {orders.map((o) => (
+              <li key={o.id}>
+                <span>
+                  <strong>
+                    Order #{o.id} · {orderTime(o.created_at)}
+                  </strong>
+                  <br />
+                  <em>
+                    {o.items.map((i) => `${i.quantity} × ${i.dish_name}`).join(', ')}
+                  </em>
+                </span>
+                <span className={`order-status status-${o.status}`}>
+                  {CUSTOMER_STATUS_LABEL[o.status]}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">This list updates by itself every few seconds.</p>
+        </section>
+      )}
     </>
   )
 }

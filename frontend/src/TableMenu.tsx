@@ -55,7 +55,7 @@ export default function TableMenu() {
       badge={`🍽️ ${state.label}`}
       subtitle={`Welcome! You are at ${state.label}. Tell us your allergies and we check every dish.`}
     >
-      <CustomerPage />
+      <CustomerPage tableToken={token} />
     </Layout>
   )
 }
