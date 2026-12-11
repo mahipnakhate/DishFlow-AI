@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { api } from './api'
 import type { Bill } from './paymentTypes'
+import FeedbackForm from './FeedbackForm'
 
 const messageOf = (e: unknown) =>
   e instanceof TypeError
@@ -58,6 +59,7 @@ export default function BillCard({ tableToken }: { tableToken: string }) {
         <p className="panel-sub">
           Thank you! ₹{bill.payment.amount} was received at {bill.table_label}.
         </p>
+        <FeedbackForm tableToken={tableToken} />
       </section>
     )
   }

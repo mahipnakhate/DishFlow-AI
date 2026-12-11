@@ -170,3 +170,20 @@
 .pay-popup { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
 .pay-popup-card { background: #fff; border: 2px solid var(--amber); border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
 .pay-popup-card p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
+
+.feedback-form { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.feedback-form h3 { margin: 0 0 8px; }
+.feedback-form textarea, .custom textarea { padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; resize: vertical; }
+.stars { display: flex; gap: 4px; margin-bottom: 8px; }
+.panel .stars button.star { border: none; background: transparent; font-size: 34px; line-height: 1; color: #d5dcd8; padding: 0 2px; cursor: pointer; }
+.panel .stars button.star-on { color: var(--amber); }
+.chip-bad { background: var(--red); border-color: var(--red); color: #fff; }
+.fb-top { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.fb-score { display: flex; flex-direction: column; }
+.fb-score strong { font-size: 44px; line-height: 1; color: var(--green-dark); }
+.fb-bars { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+.fb-bar { display: grid; grid-template-columns: 28px 1fr 28px; gap: 8px; align-items: center; font-size: 13px; }
+.fb-bar div { background: var(--mint); border-radius: 999px; height: 8px; overflow: hidden; }
+.fb-bar i { display: block; height: 100%; background: var(--amber); }
+.fb-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.fb-topics .stat { display: inline-block; margin: 0 6px 6px 0; }

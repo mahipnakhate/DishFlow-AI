@@ -9,6 +9,7 @@ import LogoutButton from './LogoutButton'
 import StaffManager from './StaffManager'
 import TableManager from './TableManager'
 import PaymentSettings from './PaymentSettings'
+import FeedbackPanel from './FeedbackPanel'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -63,6 +64,7 @@ export default function OwnerPage() {
       />
       <PaymentSettings />
       <TableManager />
+      <FeedbackPanel />
       <StaffManager />
     </Layout>
   )
