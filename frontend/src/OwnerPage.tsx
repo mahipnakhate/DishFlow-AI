@@ -10,6 +10,7 @@ import StaffManager from './StaffManager'
 import TableManager from './TableManager'
 import PaymentSettings from './PaymentSettings'
 import FeedbackPanel from './FeedbackPanel'
+import AnalyticsPanel from './AnalyticsPanel'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -52,6 +53,7 @@ export default function OwnerPage() {
       actions={<LogoutButton />}
     >
       {error && <p className="error">{error}</p>}
+      <AnalyticsPanel />
       <IngredientManager
         allergens={allergens}
         ingredients={ingredients}
