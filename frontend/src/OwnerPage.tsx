@@ -8,6 +8,7 @@ import Layout from './Layout'
 import LogoutButton from './LogoutButton'
 import StaffManager from './StaffManager'
 import TableManager from './TableManager'
+import PaymentSettings from './PaymentSettings'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -60,6 +61,7 @@ export default function OwnerPage() {
         dishes={dishes}
         onChange={reload}
       />
+      <PaymentSettings />
       <TableManager />
       <StaffManager />
     </Layout>

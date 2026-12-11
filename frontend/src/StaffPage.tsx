@@ -6,6 +6,7 @@ import LogoutButton from './LogoutButton'
 import OrderCard from './OrderCard'
 import type { OrderOut } from './orderTypes'
 import StaffOrderForm from './StaffOrderForm'
+import PaymentBoard from './PaymentBoard'
 
 const messageOf = (e: unknown) =>
   e instanceof TypeError
@@ -116,6 +117,7 @@ export default function StaffPage() {
         </button>
       </div>
       {showForm && <StaffOrderForm onPlaced={load} />}
+      <PaymentBoard onChange={load} />
 
       <section className="panel">
         <h2>Waiting for confirmation ({waiting.length})</h2>

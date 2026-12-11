@@ -4,6 +4,7 @@ import type { Allergen } from './api'
 import { CUSTOMER_STATUS_LABEL, orderTime } from './orderTypes'
 import type { OrderOut } from './orderTypes'
 import SafetyNotice from './SafetyNotice'
+import BillCard from './BillCard'
 
 type IngredientInfo = {
   name: string
@@ -431,6 +432,7 @@ export default function CustomerPage({ tableToken }: { tableToken?: string }) {
           <p className="hint">This list updates by itself every few seconds.</p>
         </section>
       )}
+      {ordering && tableToken && <BillCard tableToken={tableToken} />}
     </>
   )
 }
