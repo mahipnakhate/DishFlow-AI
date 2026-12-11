@@ -11,6 +11,7 @@ from . import (  # noqa: F401
     password_routes,
     public_routes,
     routes,
+    staff_routes,
     table_models,
     table_routes,
 )
@@ -48,6 +49,10 @@ app.include_router(
 )
 app.include_router(
     kitchen_routes.router,
+    dependencies=[Depends(auth.require_roles("staff", "owner"))],
+)
+app.include_router(
+    staff_routes.router,
     dependencies=[Depends(auth.require_roles("staff", "owner"))],
 )
 

@@ -5,6 +5,7 @@ import Layout from './Layout'
 import LogoutButton from './LogoutButton'
 import OrderCard from './OrderCard'
 import type { OrderOut } from './orderTypes'
+import StaffOrderForm from './StaffOrderForm'
 
 const messageOf = (e: unknown) =>
   e instanceof TypeError
@@ -22,6 +23,7 @@ export default function StaffPage() {
   const { session } = useAuth()
   const [orders, setOrders] = useState<OrderOut[]>([])
   const [error, setError] = useState('')
+  const [showForm, setShowForm] = useState(false)
 
   const load = useCallback(() => {
     api<OrderOut[]>('/orders')
@@ -104,6 +106,16 @@ export default function StaffPage() {
       actions={<LogoutButton />}
     >
       {error && <p className="error">{error}</p>}
+      <div className="row" style={{ marginBottom: 16 }}>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => setShowForm((v) => !v)}
+        >
+          {showForm ? 'Close' : '+ Take an order for a table'}
+        </button>
+      </div>
+      {showForm && <StaffOrderForm onPlaced={load} />}
 
       <section className="panel">
         <h2>Waiting for confirmation ({waiting.length})</h2>
