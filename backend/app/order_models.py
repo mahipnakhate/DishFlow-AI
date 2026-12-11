@@ -22,6 +22,7 @@ class Order(Base):
     allergy_note: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     is_settled: Mapped[bool] = mapped_column(Boolean, default=False)
+    allergy_ack_by: Mapped[str | None] = mapped_column(String(100), default=None)
 
     table: Mapped[DiningTable] = relationship()
     items: Mapped[list["OrderItem"]] = relationship(

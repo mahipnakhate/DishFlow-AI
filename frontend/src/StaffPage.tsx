@@ -13,6 +13,11 @@ const messageOf = (e: unknown) =>
       ? e.message
       : 'Something went wrong'
 
+const needsAck = (o: OrderOut) =>
+  Boolean(o.allergy_note) || o.items.some((i) => i.has_allergy)
+
+type Step = 'preparing' | 'ready' | 'served'
+
 export default function StaffPage() {
   const { session } = useAuth()
   const [orders, setOrders] = useState<OrderOut[]>([])
@@ -33,20 +38,63 @@ export default function StaffPage() {
     return () => clearInterval(id)
   }, [load])
 
-  const act = async (id: number, action: 'accept' | 'reject') => {
-    if (action === 'reject' && !window.confirm('Decline this order?')) return
+  const call = async (path: string, body?: object) => {
     try {
-      await api(`/orders/${id}/${action}`, { method: 'POST' })
-      load()
+      await api(path, {
+        method: 'POST',
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      setError('')
     } catch (e) {
       setError(messageOf(e))
-      load()
     }
+    load()
   }
 
-  const waiting = orders.filter((o) => o.status === 'pending_approval')
-  const confirmed = orders.filter((o) => o.status !== 'pending_approval')
-  const tables = [...new Set(confirmed.map((o) => o.table_label))].sort()
+  const decide = (id: number, action: 'accept' | 'reject') => {
+    if (action === 'reject' && !window.confirm('Decline this order?')) return
+    call(`/orders/${id}/${action}`)
+  }
+
+  const move = (id: number, status: Step) =>
+    call(`/orders/${id}/status`, { status })
+
+  const by = (status: OrderOut['status']) =>
+    orders.filter((o) => o.status === status)
+
+  const waiting = by('pending_approval')
+
+  const allergyBox = (o: OrderOut) => {
+    if (!needsAck(o)) return null
+    if (o.allergy_acknowledged_by) {
+      return (
+        <span className="ack-done">
+          ✓ Allergy note read by {o.allergy_acknowledged_by}
+        </span>
+      )
+    }
+    return (
+      <button
+        type="button"
+        className="ack-btn"
+        onClick={() => call(`/orders/${o.id}/acknowledge-allergy`)}
+      >
+        ⚠ I have read the allergy note
+      </button>
+    )
+  }
+
+  const board: {
+    title: string
+    status: OrderOut['status']
+    next?: { step: Step; label: string }
+  }[] = [
+    { title: 'New', status: 'new', next: { step: 'preparing', label: 'Start preparing' } },
+    { title: 'Preparing', status: 'preparing', next: { step: 'ready', label: 'Mark ready' } },
+    { title: 'Ready to serve', status: 'ready', next: { step: 'served', label: 'Mark served' } },
+  ]
+
+  const served = by('served')
 
   return (
     <Layout
@@ -70,10 +118,10 @@ export default function StaffPage() {
               order={o}
               actions={
                 <span className="row">
-                  <button type="button" className="primary" onClick={() => act(o.id, 'accept')}>
+                  <button type="button" className="primary" onClick={() => decide(o.id, 'accept')}>
                     Accept
                   </button>
-                  <button type="button" onClick={() => act(o.id, 'reject')}>
+                  <button type="button" onClick={() => decide(o.id, 'reject')}>
                     Decline
                   </button>
                 </span>
@@ -83,25 +131,58 @@ export default function StaffPage() {
         </div>
       </section>
 
-      <section className="panel">
-        <h2>Confirmed orders by table</h2>
-        {tables.length === 0 && <p className="hint">No confirmed orders yet.</p>}
-        {tables.map((label) => (
-          <div key={label} className="table-group">
-            <h3>{label}</h3>
+      {board.map((col) => {
+        const list = by(col.status)
+        return (
+          <section className="panel" key={col.status}>
+            <h2>
+              {col.title} ({list.length})
+            </h2>
+            {list.length === 0 && <p className="hint">Nothing here.</p>}
             <div className="order-list">
-              {confirmed
-                .filter((o) => o.table_label === label)
-                .map((o) => (
+              {list.map((o) => {
+                const blocked =
+                  col.status === 'new' && needsAck(o) && !o.allergy_acknowledged_by
+                return (
                   <OrderCard
                     key={o.id}
                     order={o}
-                    actions={<span className={`order-status status-${o.status}`}>{o.status}</span>}
+                    actions={
+                      <span className="stack">
+                        {col.status === 'new' && allergyBox(o)}
+                        {col.status !== 'new' && needsAck(o) && o.allergy_acknowledged_by && (
+                          <span className="ack-done">
+                            ✓ Allergy note read by {o.allergy_acknowledged_by}
+                          </span>
+                        )}
+                        {col.next && (
+                          <button
+                            type="button"
+                            className="primary"
+                            disabled={blocked}
+                            onClick={() => move(o.id, col.next!.step)}
+                          >
+                            {col.next.label}
+                          </button>
+                        )}
+                      </span>
+                    }
                   />
-                ))}
+                )
+              })}
             </div>
-          </div>
-        ))}
+          </section>
+        )
+      })}
+
+      <section className="panel">
+        <h2>Served, waiting for the bill ({served.length})</h2>
+        {served.length === 0 && <p className="hint">Nothing here.</p>}
+        <div className="order-list">
+          {served.map((o) => (
+            <OrderCard key={o.id} order={o} />
+          ))}
+        </div>
       </section>
     </Layout>
   )

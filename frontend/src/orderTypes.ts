@@ -13,6 +13,7 @@ export type OrderOut = {
   status: 'pending_approval' | 'new' | 'preparing' | 'ready' | 'served' | 'cancelled'
   source: 'customer' | 'staff'
   allergy_note: string | null
+  allergy_acknowledged_by: string | null
   created_at: string
   items: OrderItemOut[]
   total: number

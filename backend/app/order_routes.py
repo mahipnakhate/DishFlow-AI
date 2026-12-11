@@ -43,6 +43,7 @@ class OrderOut(BaseModel):
     status: str
     source: str
     allergy_note: str | None
+    allergy_acknowledged_by: str | None = None
     created_at: datetime
     items: list[OrderItemOut]
     total: float
@@ -66,6 +67,7 @@ def _to_out(order: Order) -> OrderOut:
         status=order.status,
         source=order.source,
         allergy_note=order.allergy_note,
+        allergy_acknowledged_by=order.allergy_ack_by,
         created_at=order.created_at,
         items=items,
         total=sum(i.unit_price * i.quantity for i in order.items),

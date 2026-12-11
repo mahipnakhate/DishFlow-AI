@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import (  # noqa: F401
     auth,
     auth_routes,
+    kitchen_routes,
     models,
     order_models,
     order_routes,
@@ -43,6 +44,10 @@ app.include_router(
 )
 app.include_router(
     order_routes.staff_router,
+    dependencies=[Depends(auth.require_roles("staff", "owner"))],
+)
+app.include_router(
+    kitchen_routes.router,
     dependencies=[Depends(auth.require_roles("staff", "owner"))],
 )
 
