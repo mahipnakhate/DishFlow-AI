@@ -9,6 +9,8 @@ from . import (  # noqa: F401
     order_models,
     order_routes,
     password_routes,
+    payment_models,
+    payment_routes,
     public_routes,
     routes,
     staff_routes,
@@ -32,29 +34,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+staff_or_owner = [Depends(auth.require_roles("staff", "owner"))]
+owner_only = [Depends(auth.require_roles("owner"))]
+
 app.include_router(auth_routes.router)
 app.include_router(password_routes.router)
 app.include_router(public_routes.router)
 app.include_router(table_routes.public_router)
 app.include_router(order_routes.public_router)
-app.include_router(
-    routes.router, dependencies=[Depends(auth.require_roles("owner"))]
-)
-app.include_router(
-    table_routes.owner_router, dependencies=[Depends(auth.require_roles("owner"))]
-)
-app.include_router(
-    order_routes.staff_router,
-    dependencies=[Depends(auth.require_roles("staff", "owner"))],
-)
-app.include_router(
-    kitchen_routes.router,
-    dependencies=[Depends(auth.require_roles("staff", "owner"))],
-)
-app.include_router(
-    staff_routes.router,
-    dependencies=[Depends(auth.require_roles("staff", "owner"))],
-)
+app.include_router(payment_routes.public_router)
+app.include_router(routes.router, dependencies=owner_only)
+app.include_router(table_routes.owner_router, dependencies=owner_only)
+app.include_router(payment_routes.owner_router, dependencies=owner_only)
+app.include_router(order_routes.staff_router, dependencies=staff_or_owner)
+app.include_router(kitchen_routes.router, dependencies=staff_or_owner)
+app.include_router(staff_routes.router, dependencies=staff_or_owner)
+app.include_router(payment_routes.staff_router, dependencies=staff_or_owner)
 
 
 @app.get("/health")
