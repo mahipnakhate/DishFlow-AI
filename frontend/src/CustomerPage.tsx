@@ -5,6 +5,7 @@ import { CUSTOMER_STATUS_LABEL, orderTime } from './orderTypes'
 import type { OrderOut } from './orderTypes'
 import SafetyNotice from './SafetyNotice'
 import BillCard from './BillCard'
+import NoteParser from './NoteParser'
 
 type IngredientInfo = {
   name: string
@@ -209,6 +210,19 @@ export default function CustomerPage({ tableToken }: { tableToken?: string }) {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     )
 
+  const applyNote = (ids: number[], items: string[]) => {
+    setSelected((prev) => [...new Set([...prev, ...ids])])
+    if (items.length > 0) {
+      setCustomText((prev) => {
+        const merged = prev.split(',').map((s) => s.trim()).filter(Boolean)
+        for (const it of items) {
+          if (!merged.some((m) => m.toLowerCase() === it.toLowerCase())) merged.push(it)
+        }
+        return merged.join(', ')
+      })
+    }
+  }
+
   const dishes = result?.dishes ?? []
   const count = (s: DishCheck['status']) =>
     dishes.filter((d) => d.status === s).length
@@ -277,6 +291,7 @@ export default function CustomerPage({ tableToken }: { tableToken?: string }) {
         <p className="panel-sub">
           Tap everything you cannot eat. We check every dish for you.
         </p>
+        <NoteParser onApply={applyNote} />
         <div className="chips">
           {allergens.map((a) => (
             <button

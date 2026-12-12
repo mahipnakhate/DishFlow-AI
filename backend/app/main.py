@@ -10,6 +10,7 @@ from . import (  # noqa: F401
     forecast_routes,
     kitchen_routes,
     models,
+    note_routes,
     order_models,
     order_routes,
     password_routes,
@@ -44,6 +45,7 @@ owner_only = [Depends(auth.require_roles("owner"))]
 app.include_router(auth_routes.router)
 app.include_router(password_routes.router)
 app.include_router(public_routes.router)
+app.include_router(note_routes.router)
 app.include_router(table_routes.public_router)
 app.include_router(order_routes.public_router)
 app.include_router(payment_routes.public_router)

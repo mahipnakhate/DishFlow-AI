@@ -212,3 +212,8 @@
 .bt-table { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 14px; }
 .bt-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .bt-table td:last-child { text-align: right; font-weight: 600; }
+
+.note-box { background: var(--mint); border-radius: 14px; padding: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.note-box .custom { width: 100%; }
+.note-result { width: 100%; }
+.chip small { opacity: 0.8; font-weight: 400; }
