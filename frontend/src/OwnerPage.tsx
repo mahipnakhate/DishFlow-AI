@@ -11,6 +11,7 @@ import TableManager from './TableManager'
 import PaymentSettings from './PaymentSettings'
 import FeedbackPanel from './FeedbackPanel'
 import AnalyticsPanel from './AnalyticsPanel'
+import ForecastPanel from './ForecastPanel'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -54,6 +55,7 @@ export default function OwnerPage() {
     >
       {error && <p className="error">{error}</p>}
       <AnalyticsPanel />
+      <ForecastPanel />
       <IngredientManager
         allergens={allergens}
         ingredients={ingredients}

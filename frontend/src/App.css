@@ -204,3 +204,11 @@
 .hbar div { background: var(--mint); border-radius: 999px; height: 8px; overflow: hidden; }
 .hbar i { display: block; height: 100%; background: var(--green); }
 .hbar small, .peak { color: var(--muted); font-weight: 400; }
+
+.target-box { margin-top: 14px; }
+.target-box p { margin: 6px 0; }
+.progress { background: var(--mint); border-radius: 999px; height: 14px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--orange)); border-radius: 999px; }
+.bt-table { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 14px; }
+.bt-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.bt-table td:last-child { text-align: right; font-weight: 600; }
