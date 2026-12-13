@@ -217,3 +217,13 @@
 .note-box .custom { width: 100%; }
 .note-result { width: 100%; }
 .chip small { opacity: 0.8; font-weight: 400; }
+
+.assistant { border: 2px solid var(--mint-2); }
+.chat-log { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; max-height: 420px; overflow-y: auto; }
+.msg { max-width: 92%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; }
+.msg p { margin: 0; white-space: pre-line; }
+.msg-you { align-self: flex-end; background: var(--green); color: #fff; }
+.msg-bot { align-self: flex-start; background: var(--mint); }
+.msg .tags { margin-top: 8px; }
+.chat-row { display: flex; gap: 8px; margin-top: 8px; }
+.chat-row input { flex: 1; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; }

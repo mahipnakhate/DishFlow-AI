@@ -6,6 +6,7 @@ import type { OrderOut } from './orderTypes'
 import SafetyNotice from './SafetyNotice'
 import BillCard from './BillCard'
 import NoteParser from './NoteParser'
+import AssistantChat from './AssistantChat'
 
 type IngredientInfo = {
   name: string
@@ -313,7 +314,7 @@ export default function CustomerPage({ tableToken }: { tableToken?: string }) {
           />
         </label>
       </section>
-
+      <AssistantChat allergenIds={selected} customItems={customItems} />
       {error && <p className="error">{error}</p>}
 
       {result && result.unverified_items.length > 0 && (

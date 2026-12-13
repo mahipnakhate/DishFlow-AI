@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import (  # noqa: F401
     analytics_routes,
+    assistant_routes,
     auth,
     auth_routes,
     feedback_models,
@@ -46,6 +47,7 @@ app.include_router(auth_routes.router)
 app.include_router(password_routes.router)
 app.include_router(public_routes.router)
 app.include_router(note_routes.router)
+app.include_router(assistant_routes.router)
 app.include_router(table_routes.public_router)
 app.include_router(order_routes.public_router)
 app.include_router(payment_routes.public_router)
