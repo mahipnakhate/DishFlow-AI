@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import auth, models, schemas
+from . import auth, models, ratelimit, schemas
 from .database import get_db
 
 router = APIRouter()
@@ -52,16 +52,36 @@ def setup_owner(data: schemas.NewUser, db: Session = Depends(get_db)):
 
 
 @router.post("/auth/login", response_model=schemas.TokenOut)
-def login(data: schemas.LoginIn, db: Session = Depends(get_db)):
-    user = db.scalar(
-        select(models.User).where(models.User.email == data.email.strip().lower())
+def login(
+    data: schemas.LoginIn, request: Request, db: Session = Depends(get_db)
+):
+    email = data.email.strip().lower()[:200]
+    ip = ratelimit.client_ip(request)
+    account_key = f"{ip}|{email}"
+
+    wait = max(
+        ratelimit.login_by_account.wait_seconds(account_key),
+        ratelimit.login_by_ip.wait_seconds(ip),
     )
+    if wait > 0:
+        minutes = int(wait // 60) + 1
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many failed logins. Try again in about {minutes} minute(s).",
+            headers={"Retry-After": str(int(wait) + 1)},
+        )
+
+    user = db.scalar(select(models.User).where(models.User.email == email))
     if (
         user is None
         or not user.is_active
         or not auth.verify_password(data.password, user.password_hash)
     ):
+        ratelimit.login_by_account.record_failure(account_key)
+        ratelimit.login_by_ip.record_failure(ip)
         raise HTTPException(status_code=401, detail="Wrong email or password")
+
+    ratelimit.login_by_account.reset(account_key)
     return schemas.TokenOut(
         access_token=auth.create_token(user), role=user.role, name=user.name
     )

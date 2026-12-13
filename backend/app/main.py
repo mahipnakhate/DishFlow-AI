@@ -1,5 +1,6 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from . import (  # noqa: F401
     analytics_routes,
@@ -18,6 +19,7 @@ from . import (  # noqa: F401
     payment_models,
     payment_routes,
     public_routes,
+    ratelimit,
     routes,
     staff_routes,
     table_models,
@@ -28,6 +30,23 @@ from .database import Base, engine
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="DishFlow API")
+
+
+# This is added BEFORE the CORS middleware on purpose. The last middleware added is
+# the outermost one, so CORS headers are still sent on a 429 answer and the browser
+# can show the message instead of a vague network error.
+@app.middleware("http")
+async def limit_public_posts(request: Request, call_next):
+    if request.method == "POST" and request.url.path.startswith("/public/"):
+        wait = ratelimit.public_posts.allow(ratelimit.client_ip(request))
+        if wait > 0:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Too many requests. Please wait a moment and try again."},
+                headers={"Retry-After": str(int(wait) + 1)},
+            )
+    return await call_next(request)
+
 
 app.add_middleware(
     CORSMiddleware,
