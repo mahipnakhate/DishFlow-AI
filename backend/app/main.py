@@ -22,6 +22,8 @@ from . import (  # noqa: F401
     ratelimit,
     routes,
     staff_routes,
+    stock_models,
+    stock_routes,
     table_models,
     table_routes,
 )
@@ -77,6 +79,7 @@ app.include_router(payment_routes.owner_router, dependencies=owner_only)
 app.include_router(feedback_routes.owner_router, dependencies=owner_only)
 app.include_router(analytics_routes.router, dependencies=owner_only)
 app.include_router(forecast_routes.router, dependencies=owner_only)
+app.include_router(stock_routes.router, dependencies=owner_only)
 app.include_router(order_routes.staff_router, dependencies=staff_or_owner)
 app.include_router(kitchen_routes.router, dependencies=staff_or_owner)
 app.include_router(staff_routes.router, dependencies=staff_or_owner)

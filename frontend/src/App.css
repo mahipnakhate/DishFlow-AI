@@ -227,3 +227,18 @@
 .msg .tags { margin-top: 8px; }
 .chat-row { display: flex; gap: 8px; margin-top: 8px; }
 .chat-row input { flex: 1; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; }
+
+.stock-list { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.stock-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-left: 6px solid #9aa3ad; border-radius: 12px; background: var(--cream); }
+.stock-row small { color: var(--muted); }
+.stock-note { display: block; }
+.stock-out, .stock-soon { border-left-color: var(--red); }
+.stock-low { border-left-color: var(--amber); }
+.stock-ok { border-left-color: var(--green); }
+.stock-badge { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #e8ecea; color: #44524b; }
+.badge-out, .badge-soon { background: #fde0e1; color: #a52b30; }
+.badge-low { background: #fff1c9; color: #8a6100; }
+.badge-ok { background: #d8f5e6; color: var(--green-dark); }
+.recipe-row { display: grid; grid-template-columns: 1fr 130px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.recipe-row input { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; }
+.form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }

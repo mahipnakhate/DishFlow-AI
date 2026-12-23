@@ -12,6 +12,7 @@ import PaymentSettings from './PaymentSettings'
 import FeedbackPanel from './FeedbackPanel'
 import AnalyticsPanel from './AnalyticsPanel'
 import ForecastPanel from './ForecastPanel'
+import StockPanel from './StockPanel'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -69,6 +70,7 @@ export default function OwnerPage() {
       <PaymentSettings />
       <TableManager />
       <FeedbackPanel />
+      <StockPanel />
       <StaffManager />
     </Layout>
   )
