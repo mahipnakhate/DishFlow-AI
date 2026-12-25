@@ -11,11 +11,10 @@ Charts that say "demo" use generated data from `seed_demo.py` and `seed_demo_fee
 ### Customer
 ![Menu with allergy check](docs/customer-menu.png)
 ![Allergy note parser and menu assistant](docs/customer-note-assistant.png)
-![Cart and bill](docs/customer-order.png)
 
 ### Staff
 ![Kitchen board with allergy banner](docs/staff-board.png)
-![Table payments](docs/staff-payments.png)
+
 
 ### Owner (demo data)
 ![Business overview](docs/owner-analytics.png)
