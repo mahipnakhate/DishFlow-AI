@@ -8,6 +8,7 @@ from . import (  # noqa: F401
     auth,
     auth_routes,
     feedback_models,
+    feedback_analysis_routes,
     feedback_routes,
     forecast_routes,
     kitchen_routes,
@@ -77,6 +78,7 @@ app.include_router(routes.router, dependencies=owner_only)
 app.include_router(table_routes.owner_router, dependencies=owner_only)
 app.include_router(payment_routes.owner_router, dependencies=owner_only)
 app.include_router(feedback_routes.owner_router, dependencies=owner_only)
+app.include_router(feedback_analysis_routes.router, dependencies=owner_only)
 app.include_router(analytics_routes.router, dependencies=owner_only)
 app.include_router(forecast_routes.router, dependencies=owner_only)
 app.include_router(stock_routes.router, dependencies=owner_only)

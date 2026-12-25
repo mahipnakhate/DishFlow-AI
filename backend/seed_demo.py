@@ -2,10 +2,11 @@ import random
 import sys
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app import models
 from app.database import Base, SessionLocal, engine
+from app.feedback_models import Feedback
 from app.order_models import Order, OrderItem
 from app.payment_models import Payment
 from app.table_models import DiningTable
@@ -21,6 +22,11 @@ def to_utc(local_naive: datetime) -> datetime:
 
 
 def clear(db) -> None:
+    # Demo feedback must go first. Its payment ids could otherwise be reused later and
+    # would block a real customer's feedback.
+    pay_ids = list(db.scalars(select(Payment.id).where(Payment.is_demo.is_(True))).all())
+    if pay_ids:
+        db.execute(delete(Feedback).where(Feedback.payment_id.in_(pay_ids)))
     for order in db.scalars(select(Order).where(Order.is_demo.is_(True))).all():
         db.delete(order)
     for pay in db.scalars(select(Payment).where(Payment.is_demo.is_(True))).all():

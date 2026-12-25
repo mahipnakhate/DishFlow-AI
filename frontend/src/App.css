@@ -242,3 +242,12 @@
 .recipe-row { display: grid; grid-template-columns: 1fr 130px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
 .recipe-row input { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; }
 .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+
+.insight-list { margin: 12px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.insight-table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+.insight-table th, .insight-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.insight-table th { color: var(--muted); font-weight: 600; }
+.trend { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #e8ecea; color: #44524b; white-space: nowrap; }
+.trend-rising { background: #fde0e1; color: #a52b30; }
+.trend-falling { background: #d8f5e6; color: var(--green-dark); }
+.evidence { margin-top: 14px; }

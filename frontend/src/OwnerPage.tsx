@@ -13,6 +13,7 @@ import FeedbackPanel from './FeedbackPanel'
 import AnalyticsPanel from './AnalyticsPanel'
 import ForecastPanel from './ForecastPanel'
 import StockPanel from './StockPanel'
+import FeedbackInsights from './FeedbackInsights'
 
 export default function OwnerPage() {
   const { session } = useAuth()
@@ -69,6 +70,7 @@ export default function OwnerPage() {
       />
       <PaymentSettings />
       <TableManager />
+      <FeedbackInsights />
       <FeedbackPanel />
       <StockPanel />
       <StaffManager />
